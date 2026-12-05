@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #ffffff;
+    padding: 34px 40px;
+    width: 1240px;
+  }
+  h1 { font-size: 19px; color: #1a2a52; margin-bottom: 4px; }
+  .sub { font-size: 12.5px; color: #6b7a99; margin-bottom: 26px; }
+
+  .carriles { display: flex; flex-direction: column; gap: 14px; }
+
+  .carril {
+    display: grid;
+    grid-template-columns: 148px 1fr;
+    align-items: stretch;
+    border: 1.5px solid #dde5f5;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .etiqueta {
+    background: #f4f6fb;
+    border-right: 1.5px solid #dde5f5;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+  .etiqueta b { font-size: 12.5px; color: #1a2a52; }
+  .etiqueta span { font-size: 10.5px; color: #7b8aa6; line-height: 1.35; }
+
+  .pasos { display: flex; align-items: center; gap: 9px; padding: 14px 16px; flex-wrap: wrap; }
+
+  .caja {
+    border: 1.5px solid #c5d0ee;
+    background: #fbfcff;
+    border-radius: 8px;
+    padding: 8px 12px;
+    min-width: 108px;
+  }
+  .caja .t { font-size: 12px; font-weight: 600; color: #1a2a52; }
+  .caja .d { font-size: 10px; color: #7b8aa6; margin-top: 2px; line-height: 1.35; }
+
+  .caja.local   { border-color: #c9d4ee; background: #f7f9ff; }
+  .caja.valida  { border-color: #9fd3b4; background: #f2fbf6; }
+  .caja.valida .t { color: #156b3a; }
+  .caja.publica { border-color: #b9c7ea; background: #eef2fd; }
+  .caja.bloquea { border-color: #e8b4ad; background: #fdf4f3; }
+  .caja.bloquea .t { color: #a93226; }
+
+  .flecha { color: #9aa8c4; font-size: 17px; line-height: 1; }
+
+  .nota {
+    margin-top: 7px;
+    font-size: 10.5px;
+    color: #7b8aa6;
+    padding-left: 2px;
+  }
+  .nota b { color: #1a2a52; }
+
+  .pie {
+    margin-top: 24px;
+    display: flex;
+    gap: 26px;
+    font-size: 10.5px;
+    color: #6b7a99;
+    border-top: 1px solid #e6ecf7;
+    padding-top: 12px;
+  }
+  .clave { display: flex; align-items: center; gap: 6px; }
+  .muestra { width: 13px; height: 13px; border-radius: 3px; border: 1.5px solid; }
+  .m1 { background: #f7f9ff; border-color: #c9d4ee; }
+  .m2 { background: #f2fbf6; border-color: #9fd3b4; }
+  .m3 { background: #eef2fd; border-color: #b9c7ea; }
+  .m4 { background: #fdf4f3; border-color: #e8b4ad; }
+</style>
+</head>
+<body>
+
+<h1>Flujo de trabajo de desarrollo — Sistema de Matrícula</h1>
+<p class="sub">Ningún cambio llega a producción sin pasar por los cuatro carriles. Cada paso automático puede detener la cadena.</p>
+
+<div class="carriles">
+
+  <div class="carril">
+    <div class="etiqueta">
+      <b>1 · Trabajo local</b>
+      <span>El integrante, en su equipo</span>
+    </div>
+    <div class="pasos">
+      <div class="caja local"><div class="t">Tarjeta del tablero</div><div class="d">Incidencia o actividad con responsable</div></div>
+      <span class="flecha">→</span>
+      <div class="caja local"><div class="t">Rama propia</div><div class="d">feature/… o fix/…</div></div>
+      <span class="flecha">→</span>
+      <div class="caja local"><div class="t">Commits</div><div class="d">Mensaje que describe el cambio</div></div>
+      <span class="flecha">→</span>
+      <div class="caja valida"><div class="t">npm run verificar</div><div class="d">Sintaxis · estructura · 39 pruebas</div></div>
+    </div>
+  </div>
+
+  <div class="carril">
+    <div class="etiqueta">
+      <b>2 · Propuesta</b>
+      <span>Pull Request hacia main</span>
+    </div>
+    <div class="pasos">
+      <div class="caja local"><div class="t">Pull Request</div><div class="d">Cierra la tarjeta con «Closes #N»</div></div>
+      <span class="flecha">→</span>
+      <div class="caja valida"><div class="t">Integración continua</div><div class="d">Las mismas validaciones, en la nube</div></div>
+      <span class="flecha">→</span>
+      <div class="caja valida"><div class="t">Contenedor</div><div class="d">Construye la imagen y comprueba que sirve</div></div>
+      <span class="flecha">→</span>
+      <div class="caja local"><div class="t">Revisión</div><div class="d">Otro integrante lee el código</div></div>
+      <span class="flecha">→</span>
+      <div class="caja bloquea"><div class="t">Sin aprobación<br>no se integra</div></div>
+    </div>
+  </div>
+
+  <div class="carril">
+    <div class="etiqueta">
+      <b>3 · Integración</b>
+      <span>La rama entra en main</span>
+    </div>
+    <div class="pasos">
+      <div class="caja local"><div class="t">Fusión a main</div><div class="d">Conserva el punto de integración</div></div>
+      <span class="flecha">→</span>
+      <div class="caja local"><div class="t">Tarjeta cerrada</div><div class="d">Enlazada al PR y a sus commits</div></div>
+      <span class="flecha">→</span>
+      <div class="caja valida"><div class="t">Validación previa</div><div class="d">Se repite antes de publicar</div></div>
+      <span class="flecha">→</span>
+      <div class="caja bloquea"><div class="t">Si falla,<br>no se publica</div></div>
+    </div>
+  </div>
+
+  <div class="carril">
+    <div class="etiqueta">
+      <b>4 · Publicación</b>
+      <span>Dos destinos, en paralelo</span>
+    </div>
+    <div class="pasos">
+      <div class="caja publica"><div class="t">GitHub Pages</div><div class="d">rodrigo2326.github.io/sistema-matricula</div></div>
+      <span class="flecha">·</span>
+      <div class="caja publica"><div class="t">Registro de contenedores</div><div class="d">ghcr.io · etiquetas latest, main y sha</div></div>
+      <span class="flecha">·</span>
+      <div class="caja publica"><div class="t">Release</div><div class="d">Versión identificable del proyecto</div></div>
+      <span class="flecha">→</span>
+      <div class="caja local"><div class="t">docker compose up</div><div class="d">Ejecución en cualquier equipo</div></div>
+    </div>
+  </div>
+
+</div>
+
+<p class="nota"><b>Dos reglas que sostienen el flujo:</b> una revisión del propio autor no cuenta como revisión, y la imagen del contenedor no llega a construirse si las validaciones fallan, porque la etapa que sirve la aplicación depende de la que las ejecuta.</p>
+
+<div class="pie">
+  <div class="clave"><span class="muestra m1"></span> Paso manual del equipo</div>
+  <div class="clave"><span class="muestra m2"></span> Validación automática</div>
+  <div class="clave"><span class="muestra m3"></span> Publicación automática</div>
+  <div class="clave"><span class="muestra m4"></span> Punto que detiene la cadena</div>
+</div>
+
+</body>
+</html>
