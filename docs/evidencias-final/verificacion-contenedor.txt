@@ -1,0 +1,25 @@
+VERIFICACIÓN DE CONTENEDOR - SISTEMA MATRÍCULA
+Issues: https://github.com/rodrigo2326/sistema-matricula/issues/53
+Fecha: [05/12/2026]
+Responsable: Arnold Jhuncor Díaz Silva
+
+1. EQUIPO Y ENTORNO
+- Sistema Operativo: Windows [10/11]
+- Docker Desktop / Engine: [Docker version 29.10.1]
+- Docker Compose: [Ej. Docker Compose version v5.8.1]
+
+2. PRUEBA 1: IMAGEN PUBLICADA (GHCR)
+- Imagen ejecutada: ghcr.io/rodrigo2326/sistema-matricula:latest
+- Puerto mapeado: 8080:80
+- Estado de carga en http://localhost:8080: Exitoso. La aplicación cargó correctamente y los flujos principales (navegación, vistas, filtros y consultas de matrícula) funcionaron sin errores críticos en consola.
+- Verificación de http://localhost:8080/VALIDACION.txt: Exitoso. Se visualizó el contenido esperado con la fecha y los datos de validación de la imagen.
+- Detención del contenedor: Realizada correctamente mediante Ctrl + C y verificada con docker ps (sin contenedores activos).
+
+3. PRUEBA 2: CONSTRUCCIÓN LOCAL (DOCKER COMPOSE)
+- Comando ejecutado: docker compose up --build
+- Puerto mapeado: 8080:80
+- Estado de carga en http://localhost:8080: Exitoso, la imagen se construyó localmente y la aplicación cargó correctamente.
+- Verificación de http://localhost:8080/VALIDACION.txt: Exitoso, se visualizó el contenido esperado.
+- Detención y limpieza: Realizada correctamente mediante Ctrl + C y docker compose down (contenedores y red eliminados).
+4. INCIDENCIAS U OBSERVACIONES
+- Ningún error de ejecución en la imagen publicada de GHCR.
