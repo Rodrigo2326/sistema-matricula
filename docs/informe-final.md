@@ -33,6 +33,8 @@ obliga a revisar fila por fila.
 | Filtros por carrera y ciclo | APF1 | Arnold Díaz |
 | Ordenamiento por columnas | APF1 | Arnold Díaz |
 | Edición de matrículas registradas | APF1 | Giancarlo Ccahuana |
+| Botón para limpiar el formulario | APF1 | Giancarlo Ccahuana |
+| Ajustes de la barra de herramientas y del buscador | APF1 | Giancarlo Ccahuana |
 | Exportación a CSV | APF1 | Rodrigo Aparcana |
 | Resumen por carrera | APF1 | Rodrigo Aparcana |
 | Catálogo de cursos con control de vacantes | APF2 | Rodrigo Aparcana |
