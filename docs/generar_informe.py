@@ -13,6 +13,7 @@ Sin argumento genera el informe final, que es la entrega vigente.
 Requiere: reportlab (pip install reportlab)
 """
 
+import functools
 import io
 import os
 import re
@@ -478,7 +479,7 @@ def portada(estilos, metadatos, integrantes, titulo_portada):
     return elementos
 
 
-def pie_de_pagina(canvas, doc):
+def pie_de_pagina(etiqueta, canvas, doc):
     """Numera las paginas del cuerpo; la portada queda sin numerar."""
     numero = doc.page - 1
     if numero < 1:
@@ -486,7 +487,7 @@ def pie_de_pagina(canvas, doc):
     canvas.saveState()
     canvas.setFont('Helvetica', 8)
     canvas.setFillColor(GRIS_TEXTO)
-    canvas.drawString(2.2 * cm, 1.3 * cm, 'Sistema de Matrícula — APF1')
+    canvas.drawString(2.2 * cm, 1.3 * cm, 'Sistema de Matrícula — %s' % etiqueta)
     canvas.drawRightString(A4[0] - 2.2 * cm, 1.3 * cm, 'Página %d' % numero)
     canvas.setStrokeColor(GRIS_BORDE)
     canvas.line(2.2 * cm, 1.65 * cm, A4[0] - 2.2 * cm, 1.65 * cm)
@@ -494,6 +495,10 @@ def pie_de_pagina(canvas, doc):
 
 
 # --------------------------------------------------------------------------
+
+# Texto del pie de pagina de cada avance.
+ETIQUETAS_PIE = {'apf1': 'APF1', 'apf2': 'APF2', 'apf3': 'APF3', 'final': 'Informe final'}
+
 
 def main():
     clave = (sys.argv[1].lower() if len(sys.argv) > 1 else 'final')
@@ -546,7 +551,8 @@ def main():
         documento.width, documento.height, id='cuerpo',
     )
     documento.addPageTemplates([
-        PageTemplate(id='principal', frames=[marco], onPage=pie_de_pagina)
+        PageTemplate(id='principal', frames=[marco],
+                     onPage=functools.partial(pie_de_pagina, ETIQUETAS_PIE[clave]))
     ])
 
     historia = portada(estilos, metadatos, integrantes, avance['portada']) + convertir(markdown, estilos)
