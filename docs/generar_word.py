@@ -7,9 +7,9 @@ generar_informe.py hace con el PDF. La version en Word existe para poder
 insertar las capturas de pantalla y los ajustes finales antes de entregar.
 
 Uso:
-    python docs/generar_word.py [apf1|apf2|apf3] [carpeta-o-archivo-destino]
+    python docs/generar_word.py [apf1|apf2|apf3|final] [carpeta-o-archivo-destino]
 
-Sin argumento genera el informe del APF3, que es el avance vigente.
+Sin argumento genera el informe final, que es la entrega vigente.
 
 Requiere: python-docx (pip install python-docx)
 """
@@ -53,7 +53,15 @@ AVANCES = {
         'semana': '15',
         'version': 'v3.0.0-rc.1',
     },
+    'final': {
+        'origen': 'informe-final.md',
+        'destino': 'Informe_Final.docx',
+        'portada': 'Informe Final del Proyecto Integrador',
+        'semana': '18',
+        'version': 'v3.0.0',
+    },
 }
+
 INTEGRANTES = [
     'Ccahuana Huillca Giancarlo',
     'Aparcana Mamani Rodrigo Alonso',
@@ -363,9 +371,9 @@ def convertir(documento, markdown):
 
 
 def main():
-    clave = (sys.argv[1].lower() if len(sys.argv) > 1 else 'apf3')
+    clave = (sys.argv[1].lower() if len(sys.argv) > 1 else 'final')
     if clave not in AVANCES:
-        sys.exit('Avance desconocido: %s (use apf1, apf2 o apf3)' % clave)
+        sys.exit('Avance desconocido: %s (use apf1, apf2, apf3 o final)' % clave)
     avance = AVANCES[clave]
 
     origen = os.path.join(AQUI, avance['origen'])

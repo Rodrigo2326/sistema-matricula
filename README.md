@@ -2,6 +2,7 @@
 
 [![Integracion continua](https://github.com/Rodrigo2326/sistema-matricula/actions/workflows/ci.yml/badge.svg)](https://github.com/Rodrigo2326/sistema-matricula/actions/workflows/ci.yml)
 [![Entrega continua](https://github.com/Rodrigo2326/sistema-matricula/actions/workflows/cd.yml/badge.svg)](https://github.com/Rodrigo2326/sistema-matricula/actions/workflows/cd.yml)
+[![Contenedor](https://github.com/Rodrigo2326/sistema-matricula/actions/workflows/contenedor.yml/badge.svg)](https://github.com/Rodrigo2326/sistema-matricula/actions/workflows/contenedor.yml)
 
 Aplicación web para registrar y consultar las matrículas de estudiantes por
 ciclo académico. Proyecto Integrador del curso **Herramientas de Desarrollo
@@ -61,6 +62,18 @@ El segundo avance incorporó tres funcionalidades nuevas, una por integrante:
   porcentaje ocupado — verde por debajo del 70 %, ámbar entre 70 % y 99 %, rojo
   al 100 % — y aviso de cuántos cursos quedaron sin vacantes.
 
+### Versión final — `v3.0.0`
+
+La entrega final no agregó funcionalidades: empaquetó la aplicación en un
+contenedor y cerró la documentación.
+
+- **Imagen de contenedor** con validación integrada en la construcción.
+- **Publicación automática** de la imagen en el registro de contenedores.
+- **Verificación del contenedor**: se levanta y se comprueba que sirve la
+  aplicación antes de publicarlo.
+- Documentación final: arquitectura, diagrama del flujo de trabajo, resumen de
+  herramientas y lecciones aprendidas.
+
 ### Tercera versión (APF3) — `v3.0.0-rc.1`
 
 El tercer avance no agregó funcionalidades: incorporó la automatización del
@@ -117,6 +130,48 @@ python -m http.server 8000
 
 O úsala directamente en https://rodrigo2326.github.io/sistema-matricula/
 
+## Ejecución con contenedores
+
+La aplicación está empaquetada en una imagen de contenedor. Es la forma
+recomendada de ejecutarla, porque no depende de qué haya instalado en el equipo.
+
+### Con la imagen publicada
+
+```bash
+docker run -p 8080:80 ghcr.io/rodrigo2326/sistema-matricula:latest
+# abrir http://localhost:8080
+```
+
+### Construyéndola desde el repositorio
+
+```bash
+docker compose up --build
+# abrir http://localhost:8080
+```
+
+Para detenerla:
+
+```bash
+docker compose down
+```
+
+### Cómo está construida la imagen
+
+El `Dockerfile` tiene dos etapas, y no por costumbre:
+
+1. **Validación** — ejecuta `npm run verificar` y escribe un comprobante.
+2. **Servidor** — parte de `nginx:alpine` y **copia ese comprobante**.
+
+Esa copia encadena ambas: si las validaciones fallan, la imagen no llega a
+construirse. El comprobante viaja dentro y se consulta en `/VALIDACION.txt`.
+
+| Archivo | Para qué |
+| --- | --- |
+| `Dockerfile` | Construcción en dos etapas |
+| `nginx.conf` | Servidor, caché diferenciada y punto de salud en `/salud` |
+| `docker-compose.yml` | Arranque en un comando |
+| `.dockerignore` | Evita que documentación y dependencias entren en la imagen |
+
 ## Validaciones automatizadas
 
 ```bash
@@ -142,10 +197,15 @@ sistema-matricula/
 ├── index.html                  Interfaz de la aplicación
 ├── css/
 │   └── estilos.css             Hoja de estilos
+├── Dockerfile                  Imagen del contenedor, en dos etapas
+├── docker-compose.yml          Arranque de la aplicación en un comando
+├── nginx.conf                  Servidor dentro del contenedor
+├── .dockerignore               Qué queda fuera de la imagen
 ├── .github/
 │   └── workflows/
 │       ├── ci.yml              Integración continua
-│       └── cd.yml              Entrega continua a GitHub Pages
+│       ├── cd.yml              Entrega continua a GitHub Pages
+│       └── contenedor.yml      Construye, verifica y publica la imagen
 ├── tests/
 │   ├── entorno.js              Arranca la aplicación en un DOM simulado
 │   ├── matriculas.test.js      Registro, duplicados y vacantes
@@ -174,6 +234,10 @@ sistema-matricula/
 
 ## Estado del proyecto
 
+**Proyecto final (Semana 18) — completado.** Versión `v3.0.0`. Aplicación
+empaquetada en contenedor, imagen publicada en el registro, y documentación
+final cerrada. Ver `docs/evidencias-final/`.
+
 **APF3 (Semana 15) — completado.** Versión candidata `v3.0.0-rc.1`, desplegada
 en https://rodrigo2326.github.io/sistema-matricula/. Pipeline de integración
 continua operativo, entrega continua a la nube y seguimiento de incidencias:
@@ -201,6 +265,45 @@ resolución de conflicto documentados. Ver `docs/evidencias/`.
 | Pruebas automatizadas | Runner de Node (`node --test`) con jsdom |
 | Integración y entrega continuas | GitHub Actions |
 | Plataforma en la nube | GitHub Pages |
+| Contenedores | Docker, con nginx como servidor |
+| Registro de imágenes | GitHub Container Registry (ghcr.io) |
+
+## Arquitectura de la solución
+
+La aplicación es **estática**: no tiene servidor propio ni base de datos. Todo
+ocurre en el navegador, y los datos se guardan en su almacenamiento local. Fue
+una decisión deliberada del APF1: el curso evalúa la gestión técnica del
+desarrollo, no la complejidad de la programación.
+
+| Componente | Responsabilidad |
+| --- | --- |
+| `index.html` | Estructura de la interfaz y orden de carga de los módulos |
+| `css/estilos.css` | Presentación, incluida la vista de impresión |
+| `js/app.js` | Registro, listado, búsqueda, filtros, orden, validación y CSV |
+| `js/cursos.js` | Catálogo de cursos y control de vacantes |
+| `js/constancia.js` | Constancia de matrícula imprimible |
+| `js/ocupacion.js` | Panel de ocupación por curso |
+
+Los módulos son scripts clásicos que comparten ámbito global y se cargan **en
+orden de dependencia**: `app.js` define las utilidades comunes, `cursos.js`
+añade el catálogo, y `constancia.js` y `ocupacion.js` se apoyan en ambos. Ese
+orden lo comprueba una verificación automática, porque llegó a romperse una vez.
+
+Alrededor del código hay tres capas de automatización:
+
+| Capa | Herramienta | Qué hace |
+| --- | --- | --- |
+| Validación | Node `--test` + jsdom | 39 pruebas y 14 comprobaciones estáticas |
+| Integración y entrega | GitHub Actions | Valida cada cambio y publica si pasa |
+| Empaquetado | Docker + nginx | Imagen ejecutable en cualquier equipo |
+
+## Flujo de trabajo de desarrollo
+
+![Flujo de trabajo de desarrollo](docs/evidencias-final/diagrama-flujo-trabajo.png)
+
+Ningún cambio llega a `main` sin pasar por los cuatro carriles. Dos reglas lo
+sostienen: **una revisión del propio autor no cuenta como revisión**, y la
+imagen del contenedor no se construye si las validaciones fallan.
 
 ## Flujo de trabajo con ramas
 
@@ -337,6 +440,44 @@ respaldan están en `docs/evidencias/`:
 | `sincronizacion-local-remoto.txt` | Estado de sincronización entre local y remoto |
 | `verificacion-funcional.txt` | Prueba de las funcionalidades en el navegador |
 | `aplicacion-en-ejecucion.png` | Captura de la aplicación con registros cargados |
+
+## Lecciones aprendidas
+
+**Una prueba que pasa con y sin el defecto es peor que no tener prueba.**
+Ocurrió dos veces en el APF3, con dos autores distintos: una prueba del CSV y
+otra del almacenamiento comprobaban un escenario que nunca llegaba a
+producirse. Desde entonces la regla del equipo es revertir la corrección y
+comprobar que la prueba falla antes de darla por buena.
+
+**La revisión humana encuentra lo que la automatización no.** Las 39 pruebas y
+las 14 verificaciones estáticas comprueban que el código hace lo que dice. Que
+lo que dice sea lo correcto solo lo vio una persona leyendo: de las cinco
+observaciones de revisión del APF3, **dos eran defectos introducidos al
+corregir otros**.
+
+**Un Pull Request aprobado hay que integrarlo de inmediato.** Mientras siga
+abierto bloquea a quien dependa de él. En el APF2, retrasar la integración del
+catálogo de cursos llevó a un integrante a reescribir funciones que ya
+existían.
+
+**Lo elegante no siempre es lo fiable.** El flujo de entrega continua se
+encadenaba al de integración mediante `workflow_run`, lo que evitaba repetir
+las validaciones. Fallaba en cuatro de cada siete ejecuciones. Repetirlas
+cuesta quince segundos y el problema desapareció.
+
+**Conviene conservar los fallos del historial.** Las ejecuciones en rojo del
+pipeline corresponden a problemas reales ya resueltos, y están explicadas en
+los informes. Un historial sin un solo fallo en decenas de ejecuciones sería
+menos creíble que uno que muestra los tropiezos y cómo se superaron.
+
+## Mejoras futuras
+
+- Sustituir el almacenamiento del navegador por una base de datos, lo que
+  permitiría compartir las matrículas entre equipos.
+- Autenticación, para distinguir quién registra cada matrícula.
+- Resolver la deuda técnica del nombre del artefacto en el flujo de entrega
+  continua, señalada en la revisión del PR #35.
+- Importación de matrículas desde CSV, complementando la exportación.
 
 ## Licencia
 

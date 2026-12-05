@@ -6,9 +6,9 @@ El Markdown es la unica fuente de verdad: este script solo lo maqueta. Si el
 contenido del informe cambia, basta con volver a ejecutarlo.
 
 Uso:
-    python docs/generar_informe.py [apf1|apf2|apf3] [carpeta-o-archivo-destino]
+    python docs/generar_informe.py [apf1|apf2|apf3|final] [carpeta-o-archivo-destino]
 
-Sin argumento genera el informe del APF3, que es el avance vigente.
+Sin argumento genera el informe final, que es la entrega vigente.
 
 Requiere: reportlab (pip install reportlab)
 """
@@ -58,7 +58,16 @@ AVANCES = {
         'semana': '15',
         'version': 'v3.0.0-rc.1',
     },
+    'final': {
+        'origen': 'informe-final.md',
+        'destino': 'Informe_Final.pdf',
+        'titulo': 'Informe Final - Sistema de Matricula',
+        'portada': 'Informe Final del Proyecto Integrador',
+        'semana': '18',
+        'version': 'v3.0.0',
+    },
 }
+
 AZUL = colors.HexColor('#1a2a52')
 AZUL_CLARO = colors.HexColor('#2e4a9e')
 GRIS_BORDE = colors.HexColor('#c8d0e4')
@@ -487,9 +496,9 @@ def pie_de_pagina(canvas, doc):
 # --------------------------------------------------------------------------
 
 def main():
-    clave = (sys.argv[1].lower() if len(sys.argv) > 1 else 'apf3')
+    clave = (sys.argv[1].lower() if len(sys.argv) > 1 else 'final')
     if clave not in AVANCES:
-        sys.exit('Avance desconocido: %s (use apf1, apf2 o apf3)' % clave)
+        sys.exit('Avance desconocido: %s (use apf1, apf2, apf3 o final)' % clave)
     avance = AVANCES[clave]
 
     origen = os.path.join(AQUI, avance['origen'])
