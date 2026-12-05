@@ -1,0 +1,25 @@
+VERIFICACIÓN DE CONTENEDOR - SISTEMA MATRÍCULA
+Issues: https://github.com/rodrigo2326/sistema-matricula/issues/83
+Fecha: [DD/MM/2026]
+Responsable: Arnold Juncor Díaz Silva
+
+1. EQUIPO Y ENTORNO
+- Sistema Operativo: Windows [10/11]
+- Docker Desktop / Engine: [Ej. Docker version 27.x.x]
+- Docker Compose: [Ej. Docker Compose version v2.x.x]
+
+2. PRUEBA 1: IMAGEN PUBLICADA (GHCR)
+- Imagen ejecutada: ghcr.io/rodrigo2326/sistema-matricula:latest
+- Puerto mapeado: 8080:80
+- Estado de carga en http://localhost:8080: Exitoso. La aplicación cargó correctamente y los flujos principales (navegación, vistas, filtros y consultas de matrícula) funcionaron sin errores críticos en consola.
+- Verificación de http://localhost:8080/VALIDACION.txt: Exitoso. Se visualizó el contenido esperado con la fecha y los datos de validación de la imagen.
+- Detención del contenedor: Realizada correctamente mediante Ctrl + C y verificada con docker ps (sin contenedores activos).
+
+3. PRUEBA 2: CONSTRUCCIÓN LOCAL (DOCKER COMPOSE)
+- Comando previsto: docker compose up --build
+- Estado: No ejecutada / Omitida.
+- Motivo: Tras revisar la raíz y subcarpetas del repositorio (mediante dir y Get-ChildItem -Recurse), se confirmó que no existe el archivo docker-compose.yml ni compose.yml en el proyecto.
+
+4. INCIDENCIAS U OBSERVACIONES
+- Ningún error de ejecución en la imagen publicada de GHCR.
+- Se deja constancia de la ausencia del archivo de configuración de Docker Compose en el repositorio actual para completar la Prueba 2.
