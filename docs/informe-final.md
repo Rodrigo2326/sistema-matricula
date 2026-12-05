@@ -499,7 +499,7 @@ declaraba cero ocupación teniendo un estudiante.
 
 Ninguno de los dos era detectable por las pruebas ni por la verificación
 estática, porque ambas comprueban que el código hace lo que dice, no que lo que
-dice sea lo correcto. Los vio una persona leyendo el código.
+dice sea lo correcto. Los detectó Giancarlo Ccahuana en la revisión de código.
 
 ## 10. Participación del equipo
 
