@@ -1,0 +1,185 @@
+# Construccion, verificacion y publicacion de la imagen del contenedor.
+#
+# El flujo hace tres cosas en orden, y cada una depende de la anterior:
+#
+#   1. Construye la imagen. La primera etapa del Dockerfile ejecuta las
+#      validaciones del proyecto, de modo que una imagen defectuosa no llega
+#      siquiera a construirse.
+#   2. La levanta y comprueba que responde de verdad. Construir no es lo mismo
+#      que funcionar: una imagen puede construirse y luego no servir nada.
+#   3. Solo si lo anterior pasa, la publica en el registro de contenedores de
+#      GitHub.
+name: Contenedor
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRO: ghcr.io
+  IMAGEN: ${{ github.repository }}
+
+jobs:
+  construir-y-verificar:
+    name: Construir la imagen y comprobar que responde
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Construir la imagen
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: sistema-matricula:prueba
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Levantar el contenedor
+        run: |
+          docker run -d --name prueba -p 8080:80 sistema-matricula:prueba
+          echo "Esperando a que el servidor acepte conexiones..."
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8080/salud > /dev/null 2>&1; then
+              echo "Responde tras $i intento(s)."
+              break
+            fi
+            sleep 1
+          done
+
+      - name: Comprobar que la aplicacion se sirve correctamente
+        run: |
+          fallos=0
+
+          comprobar() {
+            local ruta="$1" descripcion="$2"
+            local codigo
+            codigo=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080$ruta")
+            if [ "$codigo" = "200" ]; then
+              echo "  OK    $descripcion ($ruta)"
+            else
+              echo "  FALLA $descripcion ($ruta) -> HTTP $codigo"
+              fallos=$((fallos + 1))
+            fi
+          }
+
+          echo "Recursos servidos por el contenedor:"
+          comprobar "/"                  "Pagina principal"
+          comprobar "/css/estilos.css"   "Hoja de estilos"
+          comprobar "/js/app.js"         "Modulo principal"
+          comprobar "/js/cursos.js"      "Catalogo de cursos"
+          comprobar "/js/constancia.js"  "Constancia de matricula"
+          comprobar "/js/ocupacion.js"   "Panel de ocupacion"
+          comprobar "/salud"             "Punto de comprobacion"
+
+          echo
+          echo "Contenido:"
+          if curl -fsS http://localhost:8080/ | grep -q "Sistema de Matrícula"; then
+            echo "  OK    La pagina contiene el titulo de la aplicacion"
+          else
+            echo "  FALLA La pagina no contiene el titulo de la aplicacion"
+            fallos=$((fallos + 1))
+          fi
+
+          echo "  $(curl -fsS http://localhost:8080/VALIDACION.txt)"
+
+          echo
+          if [ "$fallos" -gt 0 ]; then
+            echo "La imagen construye pero no sirve la aplicacion: $fallos comprobacion(es) fallida(s)."
+            docker logs prueba
+            exit 1
+          fi
+          echo "El contenedor sirve la aplicacion completa."
+
+      - name: Comprobar el estado de salud declarado
+        run: |
+          estado=$(docker inspect --format='{{.State.Health.Status}}' prueba 2>/dev/null || echo "sin healthcheck")
+          echo "Estado de salud del contenedor: $estado"
+          if [ "$estado" = "unhealthy" ]; then
+            docker logs prueba
+            exit 1
+          fi
+
+      - name: Detener el contenedor
+        if: always()
+        run: docker rm -f prueba || true
+
+      - name: Resumen
+        if: always()
+        run: |
+          echo "### Contenedor" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Comprobacion | Resultado |" >> $GITHUB_STEP_SUMMARY
+          echo "| --- | --- |" >> $GITHUB_STEP_SUMMARY
+          echo "| Construccion de la imagen | ${{ job.status }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| La aplicacion responde dentro del contenedor | ${{ job.status }} |" >> $GITHUB_STEP_SUMMARY
+
+  publicar:
+    name: Publicar la imagen en el registro
+    # Solo se publica lo que ya se comprobo que funciona, y solo desde main o
+    # desde una release: una rama en revision no debe dejar imagenes sueltas.
+    needs: construir-y-verificar
+    if: github.event_name == 'push' || github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Iniciar sesion en el registro
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRO }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Calcular las etiquetas de la imagen
+        id: metadatos
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRO }}/${{ env.IMAGEN }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=sha,format=short
+
+      - name: Construir y publicar
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.metadatos.outputs.tags }}
+          labels: ${{ steps.metadatos.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Resumen de la publicacion
+        run: |
+          echo "### Imagen publicada" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          echo "${{ steps.metadatos.outputs.tags }}" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Para ejecutarla:" >> $GITHUB_STEP_SUMMARY
+          echo '```bash' >> $GITHUB_STEP_SUMMARY
+          echo "docker run -p 8080:80 ${{ env.REGISTRO }}/${{ env.IMAGEN }}:latest" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY

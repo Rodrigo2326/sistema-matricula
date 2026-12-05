@@ -68,6 +68,28 @@ for (const ref of referencias) {
     'referenciado desde index.html pero no esta en el repositorio');
 }
 
+// --- Coherencia con el contenedor --------------------------------------
+// Si alguien agrega un directorio nuevo a index.html y olvida copiarlo en el
+// Dockerfile, la aplicacion funciona en local y se rompe dentro del
+// contenedor. Es el tipo de fallo que solo aparece al desplegar.
+const dockerfile = fs.readFileSync(path.join(RAIZ, 'Dockerfile'), 'utf8');
+const directorios = [...new Set(referencias.map(ref => ref.split('/')[0]))];
+
+for (const dir of directorios) {
+  comprobar(
+    `El Dockerfile copia el directorio ${dir}/ a la imagen`,
+    new RegExp('^COPY\\s+' + dir + '/', 'm').test(dockerfile),
+    'index.html referencia archivos de ese directorio pero el Dockerfile no lo copia');
+}
+
+comprobar('El Dockerfile copia index.html a la imagen',
+  /^COPY\s+index\.html/m.test(dockerfile),
+  'la imagen quedaria sin la pagina principal');
+
+comprobar('El Dockerfile valida el proyecto antes de construir la imagen',
+  /RUN\s+npm\s+run\s+verificar/.test(dockerfile),
+  'una imagen defectuosa podria construirse sin que nada lo impida');
+
 // --- Resultado ----------------------------------------------------------
 if (fallos.length > 0) {
   console.error(`\nVerificacion de estructura: ${fallos.length} de ${comprobaciones.length} fallaron\n`);
