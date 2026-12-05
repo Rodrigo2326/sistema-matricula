@@ -23,6 +23,11 @@ COPY css/ ./css/
 COPY js/ ./js/
 COPY tests/ ./tests/
 
+# El propio Dockerfile entra en la etapa de validacion porque una de las
+# comprobaciones de estructura lo lee: verifica que la imagen copie todos los
+# directorios que index.html referencia.
+COPY Dockerfile ./
+
 # Sintaxis de los modulos, estructura del proyecto y pruebas automatizadas.
 RUN npm run verificar
 
