@@ -33,6 +33,8 @@ obliga a revisar fila por fila.
 | Filtros por carrera y ciclo | APF1 | Arnold Díaz |
 | Ordenamiento por columnas | APF1 | Arnold Díaz |
 | Edición de matrículas registradas | APF1 | Giancarlo Ccahuana |
+| Botón para limpiar el formulario | APF1 | Giancarlo Ccahuana |
+| Ajustes de la barra de herramientas y del buscador | APF1 | Giancarlo Ccahuana |
 | Exportación a CSV | APF1 | Rodrigo Aparcana |
 | Resumen por carrera | APF1 | Rodrigo Aparcana |
 | Catálogo de cursos con control de vacantes | APF2 | Rodrigo Aparcana |
@@ -154,12 +156,12 @@ deja todo el esfuerzo del lado que se evalúa.
 
 | Componente | Responsabilidad | Líneas |
 | --- | --- | --- |
-| `index.html` | Estructura de la interfaz y orden de carga | 233 |
-| `css/estilos.css` | Presentación, incluida la vista de impresión | 522 |
-| `js/app.js` | Registro, listado, búsqueda, filtros, orden, validación y CSV | 443 |
-| `js/cursos.js` | Catálogo de cursos y control de vacantes | 340 |
+| `index.html` | Estructura de la interfaz y orden de carga | 236 |
+| `css/estilos.css` | Presentación, incluida la vista de impresión | 541 |
+| `js/app.js` | Registro, listado, búsqueda, filtros, orden, validación y CSV | 474 |
+| `js/cursos.js` | Catálogo de cursos y control de vacantes | 356 |
 | `js/constancia.js` | Constancia de matrícula imprimible | 60 |
-| `js/ocupacion.js` | Panel de ocupación por curso | 78 |
+| `js/ocupacion.js` | Panel de ocupación por curso | 80 |
 
 Los módulos son scripts clásicos que comparten ámbito global y se cargan en
 **orden de dependencia**: `app.js` define las utilidades comunes, `cursos.js`
@@ -416,15 +418,21 @@ ejecución en rojo significara siempre que algo está roto.
 
 | Indicador | Valor |
 | --- | --- |
-| Commits | 119 |
-| Ramas creadas | 51 |
-| Pull Requests | 30, con 29 integrados |
+| Commits | 121 |
+| Ramas creadas | 52: 51 en GitHub, incluida `main`, y una borrada |
+| Pull Requests | 31: 30 integrados (del #2 al #52) y uno cerrado sin integrar (#1) |
 | Tarjetas del tablero | 21 |
 | Incidencias registradas y resueltas | 7 de 7 |
 | Pruebas automatizadas | 39 |
 | Comprobaciones estáticas | 14 |
-| Ejecuciones del pipeline | 70, con 63 correctas |
-| Releases publicadas | 3 |
+| Ejecuciones del pipeline | 76, con 69 correctas |
+| Releases publicadas | 3 (`v2.0.0`, `v3.0.0-rc.1` y `v3.0.0`) |
+
+Las cifras se tomaron de GitHub y de `git` al cierre, antes del Pull Request
+de revisión de este informe. De las 52 ramas, 51 siguen en GitHub; la restante,
+`feature-editar-matricula`, se borró al cerrarse sin integrar el Pull Request
+#1, y el trabajo se rehízo en `feature/editar-matricula`. Las siete ejecuciones
+fallidas son seis del flujo de entrega continua y una del flujo del contenedor.
 
 ### 8.2. La cadena completa de un cambio
 
@@ -491,13 +499,13 @@ declaraba cero ocupación teniendo un estudiante.
 
 Ninguno de los dos era detectable por las pruebas ni por la verificación
 estática, porque ambas comprueban que el código hace lo que dice, no que lo que
-dice sea lo correcto. Los vio una persona leyendo el código.
+dice sea lo correcto. Los detectó Giancarlo Ccahuana en la revisión de código.
 
 ## 10. Participación del equipo
 
 | Integrante | Rol | Commits | Aporte principal |
 | --- | --- | --- | --- |
-| Aparcana Mamani Rodrigo Alonso | Repositorio y documentación | 100 | Base de la aplicación, catálogo de cursos, automatización, contenedor y documentación |
+| Aparcana Mamani Rodrigo Alonso | Repositorio y documentación | 102 | Base de la aplicación, catálogo de cursos, automatización, contenedor y documentación |
 | Ccahuana Huillca Giancarlo | Funcional | 10 | Edición de matrículas, constancia imprimible, corrección del ordenamiento y revisión de código |
 | Arnold Jhuncor Díaz Silva | Calidad y automatización | 9 | Filtros, ordenamiento, panel de ocupación y dos correcciones de robustez |
 
@@ -505,11 +513,11 @@ El reparto de commits es desigual y conviene decirlo con precisión en lugar de
 disimularlo. También conviene matizarlo, porque el número bruto no mide lo
 mismo que el aporte:
 
-De los 100 commits del responsable de repositorio, una parte corresponde a
+De los 102 commits del responsable de repositorio, una parte corresponde a
 fusiones de Pull Requests y a documentación. Y las diez contribuciones de
-Giancarlo Ccahuana incluyen **la revisión de código que encontró cinco defectos
-reales**, dos de ellos introducidos al corregir otros, que ninguna prueba
-automática podía detectar.
+Giancarlo Ccahuana incluyen **la revisión de código, en la que hizo cinco observaciones, dos de
+ellas defectos introducidos al corregir otros**, que ninguna prueba automática
+podía detectar.
 
 Hacia el final del APF3, Arnold Díaz comunicó que no podría completar sus
 tareas pendientes. Su aporte ya integrado se mantiene, y las tareas restantes
@@ -563,7 +571,7 @@ abierto bloquea a quien dependa de él.
 
 **Conservar los fallos del historial.** Las siete ejecuciones en rojo del
 pipeline corresponden a problemas reales ya resueltos y están explicadas en los
-informes. Un historial impecable en setenta ejecuciones sería menos creíble que
+informes. Un historial impecable en setenta y seis ejecuciones sería menos creíble que
 uno que muestra los tropiezos y cómo se superaron.
 
 **Automatizar cambia de qué se habla.** Antes del APF3, buena parte de la
@@ -588,6 +596,13 @@ sola y la reunión pasó a discutir decisiones.
 La sustentación incluye una demostración técnica. Este es el recorrido previsto,
 con lo que debería verse en cada paso.
 
+| Parte | Responsable |
+| --- | --- |
+| 14.1. La aplicación | Arnold Díaz. Si no asiste, la asume Giancarlo Ccahuana |
+| 14.2. El seguimiento de una incidencia y la revisión de código (9.1) | Giancarlo Ccahuana |
+| 14.3. El pipeline | Rodrigo Aparcana |
+| 14.4. El contenedor | Rodrigo Aparcana |
+
 ### 14.1. La aplicación
 
 1. Abrir https://rodrigo2326.github.io/sistema-matricula/ con la consola del
@@ -601,11 +616,16 @@ con lo que debería verse en cada paso.
 
 ### 14.2. El seguimiento de una incidencia
 
-Recorrer la cadena completa de la incidencia #20, en este orden:
+Recorrer la cadena completa de la incidencia #21, en este orden:
 
-incidencia → rama `fix/csv-ignora-filtros` → commits → Pull Request #28 →
-pipeline en verde → revisión de otro integrante → cierre automático al integrar
-→ republicación en la nube.
+incidencia → rama `fix/orden-fecha-sin-dato` → commits, con la prueba de
+regresión en `tests/ordenamiento.test.js` → Pull Request #37 → pipeline en
+verde → revisión de otro integrante → cierre automático al integrar →
+republicación en la nube.
+
+A continuación, mostrar la revisión de código de la sección 9.1: los dos
+defectos introducidos al corregir otros, con la observación en la línea concreta
+del Pull Request y la corrección que generó.
 
 ### 14.3. El pipeline
 
@@ -615,6 +635,8 @@ pipeline en verde → revisión de otro integrante → cierre automático al int
    comprueba los siete recursos servidos.
 
 ### 14.4. El contenedor
+
+La PC de la demostración necesita Docker Desktop instalado y en ejecución.
 
 ```bash
 docker run -p 8080:80 ghcr.io/rodrigo2326/sistema-matricula:latest
@@ -626,7 +648,7 @@ cuándo se validó la imagen.
 ### 14.5. Preguntas previsibles
 
 - **¿Por qué el despliegue valida de nuevo si el pipeline ya validó?** Porque
-  encadenarlo al otro flujo resultó poco fiable. Se explica en la sección 6.
+  encadenarlo al otro flujo resultó poco fiable. Se explica en la sección 11.
 - **¿Por qué la imagen se construye en dos etapas?** Para que la segunda
   dependa de la primera y una imagen defectuosa no llegue a construirse.
 - **¿Cómo se garantiza que nadie apruebe su propio cambio?** Es una regla del
