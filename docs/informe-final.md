@@ -156,12 +156,12 @@ deja todo el esfuerzo del lado que se evalúa.
 
 | Componente | Responsabilidad | Líneas |
 | --- | --- | --- |
-| `index.html` | Estructura de la interfaz y orden de carga | 233 |
-| `css/estilos.css` | Presentación, incluida la vista de impresión | 522 |
-| `js/app.js` | Registro, listado, búsqueda, filtros, orden, validación y CSV | 443 |
-| `js/cursos.js` | Catálogo de cursos y control de vacantes | 340 |
+| `index.html` | Estructura de la interfaz y orden de carga | 236 |
+| `css/estilos.css` | Presentación, incluida la vista de impresión | 541 |
+| `js/app.js` | Registro, listado, búsqueda, filtros, orden, validación y CSV | 474 |
+| `js/cursos.js` | Catálogo de cursos y control de vacantes | 356 |
 | `js/constancia.js` | Constancia de matrícula imprimible | 60 |
-| `js/ocupacion.js` | Panel de ocupación por curso | 78 |
+| `js/ocupacion.js` | Panel de ocupación por curso | 80 |
 
 Los módulos son scripts clásicos que comparten ámbito global y se cargan en
 **orden de dependencia**: `app.js` define las utilidades comunes, `cursos.js`
