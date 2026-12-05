@@ -416,15 +416,21 @@ ejecución en rojo significara siempre que algo está roto.
 
 | Indicador | Valor |
 | --- | --- |
-| Commits | 119 |
-| Ramas creadas | 51 |
-| Pull Requests | 30, con 29 integrados |
+| Commits | 121 |
+| Ramas creadas | 52: 51 en GitHub, incluida `main`, y una borrada |
+| Pull Requests | 31: 30 integrados (del #2 al #52) y uno cerrado sin integrar (#1) |
 | Tarjetas del tablero | 21 |
 | Incidencias registradas y resueltas | 7 de 7 |
 | Pruebas automatizadas | 39 |
 | Comprobaciones estáticas | 14 |
-| Ejecuciones del pipeline | 70, con 63 correctas |
-| Releases publicadas | 3 |
+| Ejecuciones del pipeline | 76, con 69 correctas |
+| Releases publicadas | 3 (`v2.0.0`, `v3.0.0-rc.1` y `v3.0.0`) |
+
+Las cifras se tomaron de GitHub y de `git` al cierre, antes del Pull Request
+de revisión de este informe. De las 52 ramas, 51 siguen en GitHub; la restante,
+`feature-editar-matricula`, se borró al cerrarse sin integrar el Pull Request
+#1, y el trabajo se rehízo en `feature/editar-matricula`. Las siete ejecuciones
+fallidas son seis del flujo de entrega continua y una del flujo del contenedor.
 
 ### 8.2. La cadena completa de un cambio
 
@@ -563,7 +569,7 @@ abierto bloquea a quien dependa de él.
 
 **Conservar los fallos del historial.** Las siete ejecuciones en rojo del
 pipeline corresponden a problemas reales ya resueltos y están explicadas en los
-informes. Un historial impecable en setenta ejecuciones sería menos creíble que
+informes. Un historial impecable en setenta y seis ejecuciones sería menos creíble que
 uno que muestra los tropiezos y cómo se superaron.
 
 **Automatizar cambia de qué se habla.** Antes del APF3, buena parte de la
