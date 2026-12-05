@@ -503,7 +503,7 @@ dice sea lo correcto. Los vio una persona leyendo el código.
 
 | Integrante | Rol | Commits | Aporte principal |
 | --- | --- | --- | --- |
-| Aparcana Mamani Rodrigo Alonso | Repositorio y documentación | 100 | Base de la aplicación, catálogo de cursos, automatización, contenedor y documentación |
+| Aparcana Mamani Rodrigo Alonso | Repositorio y documentación | 102 | Base de la aplicación, catálogo de cursos, automatización, contenedor y documentación |
 | Ccahuana Huillca Giancarlo | Funcional | 10 | Edición de matrículas, constancia imprimible, corrección del ordenamiento y revisión de código |
 | Arnold Jhuncor Díaz Silva | Calidad y automatización | 9 | Filtros, ordenamiento, panel de ocupación y dos correcciones de robustez |
 
@@ -511,11 +511,11 @@ El reparto de commits es desigual y conviene decirlo con precisión en lugar de
 disimularlo. También conviene matizarlo, porque el número bruto no mide lo
 mismo que el aporte:
 
-De los 100 commits del responsable de repositorio, una parte corresponde a
+De los 102 commits del responsable de repositorio, una parte corresponde a
 fusiones de Pull Requests y a documentación. Y las diez contribuciones de
-Giancarlo Ccahuana incluyen **la revisión de código que encontró cinco defectos
-reales**, dos de ellos introducidos al corregir otros, que ninguna prueba
-automática podía detectar.
+Giancarlo Ccahuana incluyen **la revisión de código, en la que hizo cinco observaciones, dos de
+ellas defectos introducidos al corregir otros**, que ninguna prueba automática
+podía detectar.
 
 Hacia el final del APF3, Arnold Díaz comunicó que no podría completar sus
 tareas pendientes. Su aporte ya integrado se mantiene, y las tareas restantes
