@@ -596,6 +596,13 @@ sola y la reunión pasó a discutir decisiones.
 La sustentación incluye una demostración técnica. Este es el recorrido previsto,
 con lo que debería verse en cada paso.
 
+| Parte | Responsable |
+| --- | --- |
+| 14.1. La aplicación | Arnold Díaz. Si no asiste, la asume Giancarlo Ccahuana |
+| 14.2. El seguimiento de una incidencia y la revisión de código (9.1) | Giancarlo Ccahuana |
+| 14.3. El pipeline | Rodrigo Aparcana |
+| 14.4. El contenedor | Rodrigo Aparcana |
+
 ### 14.1. La aplicación
 
 1. Abrir https://rodrigo2326.github.io/sistema-matricula/ con la consola del
@@ -609,11 +616,16 @@ con lo que debería verse en cada paso.
 
 ### 14.2. El seguimiento de una incidencia
 
-Recorrer la cadena completa de la incidencia #20, en este orden:
+Recorrer la cadena completa de la incidencia #21, en este orden:
 
-incidencia → rama `fix/csv-ignora-filtros` → commits → Pull Request #28 →
-pipeline en verde → revisión de otro integrante → cierre automático al integrar
-→ republicación en la nube.
+incidencia → rama `fix/orden-fecha-sin-dato` → commits, con la prueba de
+regresión en `tests/ordenamiento.test.js` → Pull Request #37 → pipeline en
+verde → revisión de otro integrante → cierre automático al integrar →
+republicación en la nube.
+
+A continuación, mostrar la revisión de código de la sección 9.1: los dos
+defectos introducidos al corregir otros, con la observación en la línea concreta
+del Pull Request y la corrección que generó.
 
 ### 14.3. El pipeline
 
@@ -623,6 +635,8 @@ pipeline en verde → revisión de otro integrante → cierre automático al int
    comprueba los siete recursos servidos.
 
 ### 14.4. El contenedor
+
+La PC de la demostración necesita Docker Desktop instalado y en ejecución.
 
 ```bash
 docker run -p 8080:80 ghcr.io/rodrigo2326/sistema-matricula:latest
