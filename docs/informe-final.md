@@ -303,6 +303,18 @@ hacen algo más que un trámite:
 - **La imagen del contenedor no se construye si las validaciones fallan**,
   porque la etapa que sirve la aplicación depende de la que las ejecuta.
 
+**Una excepción, declarada.** El flujo se respetó durante todo el proyecto con
+una única salvedad: el informe de verificación del contenedor se subió
+directamente a `main`, sin Pull Request ni revisión previa. Ocurrió el último
+día y afecta a un archivo de documentación, no al código, pero se deja
+constancia porque un informe que afirma que nada entra sin revisión no puede
+callar el caso en que sí ocurrió.
+
+La medida acordada a raíz de eso es activar la protección de la rama
+principal, de modo que `main` solo admita cambios mediante Pull Request
+aprobado. Mientras la regla dependa de que cada uno la recuerde, seguirá siendo
+un acuerdo y no una garantía.
+
 ## 6. Empaquetado en contenedor
 
 ### 6.1. La imagen
@@ -569,6 +581,12 @@ otros.
 **Un Pull Request aprobado hay que integrarlo de inmediato.** Mientras siga
 abierto bloquea a quien dependa de él.
 
+**Una regla que no se puede hacer cumplir, no es una regla.** El equipo acordó
+desde el APF2 que nada entraría en la rama principal sin Pull Request, y se
+cumplió durante tres meses. Bastó un día de prisa para saltársela. La lección
+no es que alguien se equivocara, sino que el flujo descansaba enteramente en la
+disciplina de los tres y no en una restricción del repositorio.
+
 **Conservar los fallos del historial.** Las siete ejecuciones en rojo del
 pipeline corresponden a problemas reales ya resueltos y están explicadas en los
 informes. Un historial impecable en setenta y seis ejecuciones sería menos creíble que
@@ -590,6 +608,9 @@ sola y la reunión pasó a discutir decisiones.
   continua, señalada en la revisión del Pull Request #35.
 - **Desplegar el contenedor en una plataforma de ejecución gestionada**, para
   que la versión en contenedor tenga también una URL pública permanente.
+- **Activar la protección de la rama principal**, exigiendo Pull Request
+  aprobado para integrar. Es la medida que convierte en garantía el acuerdo que
+  hasta ahora dependía de la disciplina del equipo.
 
 ## 14. Guía de demostración
 
