@@ -1,0 +1,27 @@
+# Ejecucion del Sistema de Matricula con Docker Compose.
+#
+#   docker compose up --build        levanta la aplicacion en http://localhost:8080
+#   docker compose down              la detiene y elimina el contenedor
+#
+# Compose se incluye porque convierte el arranque en un solo comando y deja
+# escritos el puerto y la politica de reinicio, en lugar de depender de que
+# quien ejecute el proyecto recuerde los parametros correctos de docker run.
+
+services:
+  sistema-matricula:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: sistema-matricula:local
+    container_name: sistema-matricula
+    ports:
+      # El puerto 8080 del equipo se mapea al 80 del contenedor, para no
+      # chocar con otro servidor que pueda estar usando el 80.
+      - "8080:80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/salud"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s

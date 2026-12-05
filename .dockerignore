@@ -1,0 +1,12 @@
+# Todo lo que no necesita la imagen. Reduce el contexto que se envia al
+# demonio de Docker y evita que documentacion o dependencias locales acaben
+# dentro del contenedor.
+.git/
+.github/
+node_modules/
+docs/
+sitio/
+*.md
+.gitattributes
+.gitignore
+.mailmap
