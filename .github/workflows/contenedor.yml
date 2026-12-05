@@ -118,6 +118,41 @@ jobs:
         if: always()
         run: docker rm -f prueba || true
 
+      - name: Comprobar el arranque con Docker Compose
+        # La imagen ya quedo probada, pero quien ejecute el proyecto por
+        # primera vez lo hara con Compose, que es lo que documenta el README.
+        # Si ese camino se rompe, la aplicacion es igual de inservible para el
+        # que llega nuevo.
+        run: |
+          docker compose up --build -d
+
+          echo "Esperando a que el servicio acepte conexiones..."
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8080/salud > /dev/null 2>&1; then
+              echo "Responde tras $i intento(s)."
+              break
+            fi
+            sleep 1
+          done
+
+          codigo=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/)
+          if [ "$codigo" != "200" ]; then
+            echo "El servicio levantado con Compose no responde: HTTP $codigo"
+            docker compose logs
+            docker compose down
+            exit 1
+          fi
+
+          if ! curl -fsS http://localhost:8080/ | grep -q "Sistema de Matrícula"; then
+            echo "La pagina servida por Compose no contiene el titulo de la aplicacion."
+            docker compose logs
+            docker compose down
+            exit 1
+          fi
+
+          echo "docker compose up --build levanta la aplicacion correctamente."
+          docker compose down
+
       - name: Resumen
         if: always()
         run: |
