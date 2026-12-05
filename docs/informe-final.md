@@ -634,7 +634,7 @@ cuándo se validó la imagen.
 ### 14.5. Preguntas previsibles
 
 - **¿Por qué el despliegue valida de nuevo si el pipeline ya validó?** Porque
-  encadenarlo al otro flujo resultó poco fiable. Se explica en la sección 6.
+  encadenarlo al otro flujo resultó poco fiable. Se explica en la sección 11.
 - **¿Por qué la imagen se construye en dos etapas?** Para que la segunda
   dependa de la primera y una imagen defectuosa no llegue a construirse.
 - **¿Cómo se garantiza que nadie apruebe su propio cambio?** Es una regla del
